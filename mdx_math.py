@@ -38,7 +38,7 @@ class InlineMathPattern(InlineProcessor):
 class DisplayMathPattern(InlineProcessor):
     def handleMatch(self, m, data):
         node = Element('script')
-        node.set('type', '%s; mode=display' % self._content_type)
+        node.set('type', f'{self._content_type}; mode=display')
         if '\\begin' in m.group(1):
             node.text = AtomicString(m.group(0))
         else:
@@ -159,14 +159,14 @@ class MathExtension(Extension):
             # we should have higher priority than 'escape' which has 180
             # also begin/end pattern should have lower priority than all others
             priority = 184 if i == 2 else 185
-            md.inlinePatterns.register(pattern, 'math-%d' % i, priority)
+            md.inlinePatterns.register(pattern, f'math-{i}', priority)
         for i, pattern in enumerate(inlinemathpatterns):
             pattern._add_preview = add_preview
             pattern._content_type = content_type
             # to use gitlab delimiters, we should have higher priority than
             # 'backtick' which has 190
             priority = 195 if use_gitlab_delimiters else 185
-            md.inlinePatterns.register(pattern, 'math-inline-%d' % i, priority)
+            md.inlinePatterns.register(pattern, f'math-inline-{i}', priority)
         if self.getConfig('enable_dollar_delimiter'):
             md.ESCAPED_CHARS.append('$')
 

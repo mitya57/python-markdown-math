@@ -7,11 +7,11 @@ from markdown import Markdown
 
 class MathTestCase(unittest.TestCase):
     def verify(self, mkd_name, html_name, config=None):
-        config = config or dict()
+        config = config or {}
         md = Markdown(extensions=['mdx_math'], extension_configs={'mdx_math': config})
-        with open('test_data/%s.mkd' % mkd_name) as mkd_file:
+        with open(f'test_data/{mkd_name}.mkd') as mkd_file:
             mkd = mkd_file.read()
-        with open('test_data/%s.html' % html_name) as html_file:
+        with open(f'test_data/{html_name}.html') as html_file:
             html = html_file.read()
         self.assertEqual(html, md.convert(mkd) + '\n')
 
