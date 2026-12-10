@@ -36,6 +36,8 @@ class MathTestCase(unittest.TestCase):
     test_begin_end_inside_inline = r('beginend_inside_inline', 'beginend_inside_inline')
     test_begin_end_inside_standalone = r('beginend_inside_standalone', 'beginend_inside_standalone')
     test_inline_asciimath = r('inline_asciimath', 'inline_asciimath', use_asciimath=True)
+    test_line_break_latex = r('line_break_latex', 'line_break_latex')
+    test_unclosed_latex = r('unclosed_latex', 'unclosed_latex')
 
 
 if __name__ == '__main__':

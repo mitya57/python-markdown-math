@@ -8,6 +8,7 @@ Adds support for displaying math formulas using
 Author: 2015-2025, Dmitry Shachnev <mitya57@gmail.com>.
 '''
 
+import re
 from xml.etree.ElementTree import Element
 from markdown.inlinepatterns import InlineProcessor
 from markdown.extensions import Extension
@@ -44,6 +45,32 @@ class DisplayMathPattern(InlineProcessor):
         if self._add_preview:
             node = _wrap_node(node, m.group(0), 'div')
         return node, m.start(0), m.end(0)
+
+
+class EnvironmentMathPattern(DisplayMathPattern):
+    """
+    Matches \\begin{name}, then the rest only if \\end{name} occurs later.
+    """
+
+    _full_re = re.compile(r'(?<!\\)(\\begin{([a-z]+?\*?)})(.+?)(\\end{\2})',
+                          re.DOTALL)
+    _end_re = re.compile(r'\\end{([a-z]+\*?)}')
+
+    def __init__(self, md=None):
+        super().__init__(r'(?<!\\)\\begin{([a-z]+\*?)}', md)
+        self._ends_data = None
+        self._last_ends = {}
+
+    def handleMatch(self, m, data):
+        # Last position of each \end{name}, collected once per text.
+        if data is not self._ends_data:
+            self._last_ends = {e.group(1): e.start()
+                               for e in self._end_re.finditer(data)}
+            self._ends_data = data
+        # The body must not be empty.
+        if self._last_ends.get(m.group(1), -1) <= m.end(0):
+            return None, None, None
+        return super().handleMatch(self._full_re.match(data, m.start(0)), data)
 
 
 class GitLabPreprocessor(Preprocessor):
@@ -97,15 +124,17 @@ class MathExtension(Extension):
         use_gitlab_delimiters = self.getConfig('use_gitlab_delimiters')
         content_type = 'math/asciimath' if use_asciimath else 'math/tex'
 
+        # The body of \(...\) or \[...\] cannot contain its opener.
         inlinemathpatterns = (
             InlineMathPattern(r'(?<!\\|\$)(\$)([^\$]+)(\$)'),    #  $...$
-            InlineMathPattern(r'(?<!\\)(\\\()(.+?)(\\\))')       # \(...\)
+            InlineMathPattern(                                   # \(...\)
+                r'(?<!\\)(\\\()((?:[^\\]|\\[^(])+?)(\\\))'),
         )
         mathpatterns = (
             DisplayMathPattern(r'(?<!\\)(\$\$)([^\$]+)(\$\$)'),  # $$...$$
-            DisplayMathPattern(r'(?<!\\)(\\\[)(.+?)(\\\])'),     # \[...\]
-            DisplayMathPattern(                            # \begin...\end
-                r'(?<!\\)(\\begin{([a-z]+?\*?)})(.+?)(\\end{\2})')
+            DisplayMathPattern(                                  # \[...\]
+                r'(?<!\\)(\\\[)((?:[^\\]|\\[^[])+?)(\\\])'),
+            EnvironmentMathPattern(),                      # \begin...\end
         )
         if not self.getConfig('enable_dollar_delimiter'):
             inlinemathpatterns = inlinemathpatterns[1:]
