@@ -1,3 +1,10 @@
+Version 0.10, 2026-12-10
+========================
+
+* Fixed quadratic render time with unclosed math openers.
+  - Thanks to Paco Cartones for the bug report and initial patch.
+* Fixed Ruff warnings.
+
 Version 0.9, 2025-04-10
 =======================
 
