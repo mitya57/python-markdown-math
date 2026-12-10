@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 
-from markdown import Markdown
 import unittest
+
+from markdown import Markdown
+
 
 class MathTestCase(unittest.TestCase):
     def verify(self, mkd_name, html_name, config=None):

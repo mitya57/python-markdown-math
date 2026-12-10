@@ -10,8 +10,9 @@ Author: 2015-2026, Dmitry Shachnev <mitya57@gmail.com>.
 
 import re
 from xml.etree.ElementTree import Element
-from markdown.inlinepatterns import InlineProcessor
+
 from markdown.extensions import Extension
+from markdown.inlinepatterns import InlineProcessor
 from markdown.preprocessors import Preprocessor
 from markdown.util import AtomicString
 
