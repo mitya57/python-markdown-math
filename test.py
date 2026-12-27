@@ -4,6 +4,8 @@ import unittest
 
 from markdown import Markdown
 
+from mdx_math import makeExtension
+
 
 class MathTestCase(unittest.TestCase):
     def verify(self, mkd_name, html_name, config=None, md=None):
@@ -51,6 +53,10 @@ class MathTestCase(unittest.TestCase):
         md.convert('\\begin{equation*} unclosed')
         md.reset()
         self.verify('beginend', 'beginend', md=md)
+
+    def test_make_extension(self):
+        md = Markdown(extensions=[makeExtension(enable_dollar_delimiter=True)])
+        self.verify('inline_tex', 'inline', md=md)
 
 
 if __name__ == '__main__':
