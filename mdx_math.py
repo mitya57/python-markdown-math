@@ -59,17 +59,26 @@ class EnvironmentMathPattern(DisplayMathPattern):
 
     def __init__(self, md=None):
         super().__init__(r'(?<!\\)\\begin{([a-z]+\*?)}', md)
-        self._ends_data = None
+        # Distance of the last \end{name} from the end of the text, which
+        # stays the same when an earlier match is replaced, for each name.
+        # It covers the last _ends_length characters of _ends_data.
         self._last_ends = {}
+        self._ends_data = ''
+        self._ends_length = -1
 
     def handleMatch(self, m, data):
-        # Last position of each \end{name}, collected once per text.
-        if data is not self._ends_data:
-            self._last_ends = {e.group(1): e.start()
-                               for e in self._end_re.finditer(data)}
+        length = len(data) - m.start(0)
+        if data is not self._ends_data or length > self._ends_length:
+            # Still valid if only the text before this \begin has changed.
+            if (length > self._ends_length or
+                    not self._ends_data.endswith(data[m.start(0):])):
+                self._last_ends = {e.group(1): len(data) - e.start()
+                                   for e in self._end_re.finditer(data)}
             self._ends_data = data
+            self._ends_length = length
         # The body must not be empty.
-        if self._last_ends.get(m.group(1), -1) <= m.end(0):
+        last_end = self._last_ends.get(m.group(1))
+        if last_end is None or last_end >= len(data) - m.end(0):
             return None, None, None
         return super().handleMatch(self._full_re.match(data, m.start(0)), data)
 
