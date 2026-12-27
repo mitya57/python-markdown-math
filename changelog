@@ -1,3 +1,11 @@
+Version 0.11, 2026-12-27
+========================
+
+* Fixed quadratic render time with repeated TeX environments.
+  - Thanks to Siwen077 for the bug report.
+* Replace GitLab math blocks in one pass.
+* Improved test coverage.
+
 Version 0.10, 2026-12-10
 ========================
 
