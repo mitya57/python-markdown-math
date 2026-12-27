@@ -6,9 +6,9 @@ from markdown import Markdown
 
 
 class MathTestCase(unittest.TestCase):
-    def verify(self, mkd_name, html_name, config=None):
+    def verify(self, mkd_name, html_name, config=None, md=None):
         config = config or {}
-        md = Markdown(extensions=['mdx_math'], extension_configs={'mdx_math': config})
+        md = md or Markdown(extensions=['mdx_math'], extension_configs={'mdx_math': config})
         with open(f'test_data/{mkd_name}.mkd') as mkd_file:
             mkd = mkd_file.read()
         with open(f'test_data/{html_name}.html') as html_file:
@@ -37,9 +37,16 @@ class MathTestCase(unittest.TestCase):
     test_begin_end_preview = r('beginend', 'beginend_preview', add_preview=True)
     test_begin_end_inside_inline = r('beginend_inside_inline', 'beginend_inside_inline')
     test_begin_end_inside_standalone = r('beginend_inside_standalone', 'beginend_inside_standalone')
+    test_begin_end_after_unclosed = r('beginend_after_unclosed', 'beginend_after_unclosed')
     test_inline_asciimath = r('inline_asciimath', 'inline_asciimath', use_asciimath=True)
     test_line_break_latex = r('line_break_latex', 'line_break_latex')
     test_unclosed_latex = r('unclosed_latex', 'unclosed_latex')
+
+    def test_begin_end_after_reset(self):
+        md = Markdown(extensions=['mdx_math'])
+        md.convert('\\begin{equation*} unclosed')
+        md.reset()
+        self.verify('beginend', 'beginend', md=md)
 
 
 if __name__ == '__main__':

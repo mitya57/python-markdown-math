@@ -1,0 +1,7 @@
+\begin{x} unclosed
+
+*\begin{y} unclosed inside emphasis*
+
+\begin{x}a\end{x}
+
+\begin{y}b\end{y}
