@@ -93,26 +93,30 @@ class GitLabPreprocessor(Preprocessor):
     """
 
     def run(self, lines):
-        inside_math_block = False
-        math_block_start = None
-        math_blocks = []
+        new_lines = []
+        # The lines of the current math block, starting with its opening
+        # line, or None outside of a math block.
+        math_lines = None
 
-        for line_number, line in enumerate(lines):
-            if line.strip() == '```math' and not inside_math_block:
-                math_block_start = line_number
-                inside_math_block = True
-            if line.strip() == '```' and inside_math_block:
-                math_blocks.append((math_block_start, line_number))
-                inside_math_block = False
+        for line in lines:
+            if math_lines is None:
+                if line.strip() == '```math':
+                    math_lines = [line]
+                else:
+                    new_lines.append(line)
+            elif line.strip() == '```':
+                math_content = '\n'.join(math_lines[1:])
+                html = '<script type="%s; mode=display">\n%s\n</script>\n'
+                html %= (self._content_type, math_content)
+                new_lines.append(self.md.htmlStash.store(html))
+                math_lines = None
+            else:
+                math_lines.append(line)
 
-        for math_block_start, math_block_end in reversed(math_blocks):
-            math_lines = lines[math_block_start + 1:math_block_end]
-            math_content = '\n'.join(math_lines)
-            html = '<script type="%s; mode=display">\n%s\n</script>\n'
-            html %= (self._content_type, math_content)
-            placeholder = self.md.htmlStash.store(html)
-            lines[math_block_start:math_block_end + 1] = [placeholder]
-        return lines
+        # A math block which is not closed stays as it is.
+        if math_lines is not None:
+            new_lines.extend(math_lines)
+        return new_lines
 
 
 class MathExtension(Extension):
