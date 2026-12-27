@@ -1,0 +1,1 @@
+\begin{equation*}x\end{equation*} and \begin{align*}y\end{align*}
