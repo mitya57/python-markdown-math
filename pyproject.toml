@@ -30,3 +30,11 @@ Homepage = "https://github.com/mitya57/python-markdown-math"
 [tool.setuptools]
 py-modules = ["mdx_math"]
 include-package-data = false
+
+[tool.coverage.run]
+branch = true
+source = ["mdx_math"]
+
+[tool.coverage.report]
+fail_under = 100
+show_missing = true

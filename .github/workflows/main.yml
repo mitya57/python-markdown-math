@@ -18,8 +18,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - run: pip install Markdown
-      - run: python ./test.py
+      - run: pip install Markdown 'coverage[toml]'
+      - run: coverage run ./test.py
+      - run: coverage report
   ruff:
     runs-on: ubuntu-latest
     steps:
