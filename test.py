@@ -34,6 +34,7 @@ class MathTestCase(unittest.TestCase):
     test_standalone_latex_preview = r('standalone_latex', 'standalone_preview', add_preview=True)
     test_standalone_tex = r('standalone_tex', 'standalone')
     test_standalone_gitlab = r('standalone_gitlab', 'standalone_gitlab', use_gitlab_delimiters=True)
+    test_standalone_gitlab_preview = r('standalone_gitlab', 'standalone_gitlab_preview', use_gitlab_delimiters=True, add_preview=True)
     test_standalone_gitlab_nested = r('standalone_gitlab_nested', 'standalone_gitlab_nested', use_gitlab_delimiters=True)
     test_standalone_gitlab_unclosed = r('standalone_gitlab_unclosed', 'standalone_gitlab_unclosed', use_gitlab_delimiters=True)
     test_begin_end = r('beginend', 'beginend')

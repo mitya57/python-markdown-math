@@ -17,34 +17,42 @@ from markdown.preprocessors import Preprocessor
 from markdown.util import AtomicString
 
 
-def _wrap_node(node, preview_text, wrapper_tag):
-    preview = Element('span', {'class': 'MathJax_Preview'})
-    preview.text = AtomicString(preview_text)
-    wrapper = Element(wrapper_tag)
-    wrapper.extend([preview, node])
-    return wrapper
+class MathNodeMixin:
+    """
+    Builds the math nodes, for all the supported syntaxes.
 
+    The extension sets _content_type and _add_preview on each instance.
+    """
 
-class InlineMathPattern(InlineProcessor):
-    def handleMatch(self, m, data):
-        node = Element('script')
-        node.set('type', self._content_type)
-        node.text = AtomicString(m.group(2))
+    def _make_node(self, math, source, display=False):
+        """
+        Returns a script node with the given math. With add_preview, it is
+        wrapped together with a preview node which shows the source text.
+        """
+        content_type = self._content_type
+        if display:
+            content_type += '; mode=display'
+        node = Element('script', {'type': content_type})
+        node.text = AtomicString(math)
         if self._add_preview:
-            node = _wrap_node(node, m.group(0), 'span')
+            preview = Element('span', {'class': 'MathJax_Preview'})
+            preview.text = AtomicString(source)
+            wrapper = Element('div' if display else 'span')
+            wrapper.extend([preview, node])
+            return wrapper
+        return node
+
+
+class InlineMathPattern(MathNodeMixin, InlineProcessor):
+    def handleMatch(self, m, data):
+        node = self._make_node(m.group(2), m.group(0))
         return node, m.start(0), m.end(0)
 
 
-class DisplayMathPattern(InlineProcessor):
+class DisplayMathPattern(MathNodeMixin, InlineProcessor):
     def handleMatch(self, m, data):
-        node = Element('script')
-        node.set('type', f'{self._content_type}; mode=display')
-        if '\\begin' in m.group(1):
-            node.text = AtomicString(m.group(0))
-        else:
-            node.text = AtomicString(m.group(2))
-        if self._add_preview:
-            node = _wrap_node(node, m.group(0), 'div')
+        math = m.group(0) if '\\begin' in m.group(1) else m.group(2)
+        node = self._make_node(math, m.group(0), display=True)
         return node, m.start(0), m.end(0)
 
 
@@ -83,7 +91,7 @@ class EnvironmentMathPattern(DisplayMathPattern):
         return super().handleMatch(self._full_re.match(data, m.start(0)), data)
 
 
-class GitLabPreprocessor(Preprocessor):
+class GitLabPreprocessor(MathNodeMixin, Preprocessor):
     """
     Preprocessor for GitLab-style standalone syntax:
 
@@ -105,9 +113,10 @@ class GitLabPreprocessor(Preprocessor):
                 else:
                     new_lines.append(line)
             elif line.strip() == '```':
-                math_content = '\n'.join(math_lines[1:])
-                html = '<script type="%s; mode=display">\n%s\n</script>\n'
-                html %= (self._content_type, math_content)
+                math = '\n%s\n' % '\n'.join(math_lines[1:])
+                source = '\n'.join([*math_lines, line])
+                node = self._make_node(math, source, display=True)
+                html = self.md.serializer(node) + '\n'
                 new_lines.append(self.md.htmlStash.store(html))
                 math_lines = None
             else:
@@ -161,6 +170,7 @@ class MathExtension(Extension):
             )
             mathpatterns = ()
             preprocessor = GitLabPreprocessor(md)
+            preprocessor._add_preview = add_preview
             preprocessor._content_type = content_type
             # we should have higher priority than 'fenced_code_block' which
             # has 25
