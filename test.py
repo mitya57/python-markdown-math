@@ -48,6 +48,15 @@ class MathTestCase(unittest.TestCase):
     test_line_break_latex = r('line_break_latex', 'line_break_latex')
     test_unclosed_latex = r('unclosed_latex', 'unclosed_latex')
 
+    def test_standalone_gitlab_preview(self):
+        md = Markdown(extensions=[makeExtension(
+            use_gitlab_delimiters=True, add_preview=True)])
+        self.assertEqual(
+            '<div><span class="MathJax_Preview">```math\na &lt; b &amp; c\n```</span>'
+            '<script type="math/tex; mode=display">\na < b & c\n</script></div>',
+            md.convert('```math\na < b & c\n```')
+        )
+
     def test_begin_end_after_reset(self):
         md = Markdown(extensions=['mdx_math'])
         md.convert('\\begin{equation*} unclosed')

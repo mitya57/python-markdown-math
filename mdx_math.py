@@ -9,6 +9,7 @@ Author: 2015-2026, Dmitry Shachnev <mitya57@gmail.com>.
 '''
 
 import re
+from html import escape
 from xml.etree.ElementTree import Element
 
 from markdown.extensions import Extension
@@ -108,6 +109,10 @@ class GitLabPreprocessor(Preprocessor):
                 math_content = '\n'.join(math_lines[1:])
                 html = '<script type="%s; mode=display">\n%s\n</script>\n'
                 html %= (self._content_type, math_content)
+                if self._add_preview:
+                    preview = escape('\n'.join([*math_lines, line]), quote=False)
+                    html = (f'<div><span class="MathJax_Preview">{preview}</span>'
+                            f'{html.rstrip()}</div>\n')
                 new_lines.append(self.md.htmlStash.store(html))
                 math_lines = None
             else:
@@ -162,6 +167,7 @@ class MathExtension(Extension):
             mathpatterns = ()
             preprocessor = GitLabPreprocessor(md)
             preprocessor._content_type = content_type
+            preprocessor._add_preview = add_preview
             # we should have higher priority than 'fenced_code_block' which
             # has 25
             md.preprocessors.register(preprocessor, 'math-gitlab', 27)
