@@ -113,7 +113,7 @@ class GitLabPreprocessor(MathNodeMixin, Preprocessor):
                 else:
                     new_lines.append(line)
             elif line.strip() == '```':
-                math = '\n%s\n' % '\n'.join(math_lines[1:])
+                math = '\n{}\n'.format('\n'.join(math_lines[1:]))
                 source = '\n'.join([*math_lines, line])
                 node = self._make_node(math, source, display=True)
                 html = self.md.serializer(node) + '\n'
